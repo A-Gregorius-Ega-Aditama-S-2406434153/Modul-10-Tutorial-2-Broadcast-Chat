@@ -10,7 +10,7 @@ First, run the server in one terminal:
 cargo run --bin server
 ```
 
-The server will start listening on port `2000`.
+The server will start listening on port `8080`.
 
 ![Server after clients connect](assets/server_after_client_is_ran.png)
 
@@ -25,7 +25,7 @@ one client:
 cargo run --bin client
 ```
 
-Each client connects to the WebSocket server at `ws://127.0.0.1:2000`. In this
+Each client connects to the WebSocket server at `ws://127.0.0.1:8080`. In this
 experiment, I ran one server and three clients at the same time.
 
 Client 1:
@@ -64,3 +64,26 @@ applications. The server can wait for new messages from a client while also
 sending broadcast messages to that same client. The `tokio::select!` block lets
 the program handle both directions of communication concurrently without
 blocking the whole server.
+
+### 2.2. Modifying the WebSocket Port
+
+The original broadcast chat code used port `2000`. For this experiment, I
+changed the WebSocket port to `8080`.
+
+Because WebSocket communication needs both a server side and a client side, the
+port must be changed in both files:
+
+- In `src/bin/server.rs`, the server binds to `127.0.0.1:8080` using
+  `TcpListener::bind`.
+- In `src/bin/client.rs`, the client connects to
+  `ws://127.0.0.1:8080` using `ClientBuilder::from_uri`.
+
+The WebSocket protocol is defined in the client URI with the `ws://` prefix.
+The server itself binds to a TCP socket, then upgrades each accepted TCP
+connection into a WebSocket connection with `ServerBuilder::new().accept`.
+
+After both sides use the same port, the application still runs properly. The
+server listens on port `8080`, and every client must connect to
+`ws://127.0.0.1:8080`. If only one side is changed, the client will fail to
+connect because it will try to reach a different port from the one used by the
+server.
