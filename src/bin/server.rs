@@ -21,9 +21,11 @@ async fn handle_connection(
                 match incoming_message {
                     Some(Ok(message)) => {
                         if let Some(text) = message.as_text() {
-                            println!("From {addr}: {text}");
+                            let message = format!("From client {addr}: {text}");
 
-                            bcast_tx.send(format!("{addr}: {text}"))?;
+                            println!("{message}");
+
+                            bcast_tx.send(message)?;
                         }
                     }
                     Some(Err(error)) => {
